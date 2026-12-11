@@ -1,12 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { luxuryAudio, triggerHaptic } from '../utils/audioHaptics';
+import pinkBowImg from '../assets/pink-bow.webp';
 
-export default function RosewoodLockScreen({ config, onUnlock }) {
+export default function RosewoodLockScreen({
+  config,
+  coverPhoto,
+  onAddPhotos,
+  onUnlock,
+}) {
   const [digits, setDigits] = useState('');
   const [errorShake, setErrorShake] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
+  const photoInputRef = useRef(null);
 
   const handleDigit = useCallback(
     (num) => {
@@ -22,14 +29,14 @@ export default function RosewoodLockScreen({ config, onUnlock }) {
           luxuryAudio.playChime(1.2);
           luxuryAudio.startCinematicMusic();
           confetti({
-            particleCount: 75,
-            spread: 80,
+            particleCount: 85,
+            spread: 85,
             origin: { y: 0.55 },
-            colors: ['#6E1423', '#C59B5F', '#E4B7B9', '#FAF5EC'],
+            colors: ['#FFFFFF', '#FF9EC4', '#FFD6E0', '#E6B963'],
           });
           setTimeout(() => {
             if (onUnlock) onUnlock();
-          }, 750);
+          }, 720);
         } else {
           triggerHaptic([30, 40, 30]);
           setErrorShake(true);
@@ -48,7 +55,6 @@ export default function RosewoodLockScreen({ config, onUnlock }) {
     setDigits((d) => d.slice(0, -1));
   }, [unlocking]);
 
-  // Support physical keyboard typing
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key >= '0' && e.key <= '9') handleDigit(e.key);
@@ -58,89 +64,222 @@ export default function RosewoodLockScreen({ config, onUnlock }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleDigit, handleDelete]);
 
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', '⌫'];
-
   return (
     <motion.section
       initial={{ opacity: 0 }}
       animate={{ opacity: unlocking ? 0 : 1, scale: unlocking ? 1.04 : 1 }}
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-50 bg-[#FAF5EC] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-gradient-to-br from-[#A61B34] via-[#99162D] to-[#7D1024] text-white flex flex-col items-center justify-between px-6 py-8 sm:py-10 overflow-y-auto select-none"
     >
-      <div className="relative w-full max-w-md rosewood-paper rosewood-frame px-7 sm:px-10 py-10 text-center">
-        {/* Delicate Botanical Rose Crest */}
-        <svg className="w-24 h-12 mx-auto mb-3" viewBox="0 0 120 50" fill="none" aria-hidden="true">
-          <path d="M12 26 Q60 20 108 26" stroke="#6E1423" strokeWidth="0.9" opacity="0.55" />
-          <path d="M36 25 C32 14, 42 10, 48 23" stroke="#6E1423" strokeWidth="0.9" fill="#E4B7B9" fillOpacity="0.35" />
-          <path d="M84 25 C88 14, 78 10, 72 23" stroke="#6E1423" strokeWidth="0.9" fill="#E4B7B9" fillOpacity="0.35" />
-          <circle cx="60" cy="23" r="6" fill="#6E1423" fillOpacity="0.14" stroke="#6E1423" strokeWidth="1" />
-          <text x="60" y="26.5" textAnchor="middle" fill="#6E1423" fontSize="9">♥</text>
-        </svg>
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        onChange={(e) => {
+          if (onAddPhotos && e.target.files?.length) {
+            onAddPhotos(e.target.files);
+            e.target.value = '';
+          }
+        }}
+        className="hidden"
+      />
 
-        <p className="text-[10px] uppercase tracking-[0.32em] text-[#754E56] mb-2">
-          Private Birthday Keepsake
-        </p>
+      {/* Spacer for vertical centering */}
+      <div className="hidden sm:block h-4" />
 
-        <h1 className="font-display-rose italic text-3xl sm:text-4xl text-[#6E1423]">
-          For {config.recipientName}
-        </h1>
-
-        <p className="font-hand text-xl text-[#754E56] mt-1 mb-6">
-          Enter the secret 4-digit code to open your gift
-        </p>
-
-        {/* 4-Digit Heart/Dot Indicators */}
-        <div
-          className={`flex items-center justify-center gap-4 mb-7 ${
-            errorShake ? 'animate-shake' : ''
-          }`}
+      {/* TWO-COLUMN SPLIT: POLAROID (LEFT) + GLASS KEYPAD (RIGHT) */}
+      <div className="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-10 items-center justify-items-center my-auto">
+        {/* LEFT: TILTED WHITE POLAROID WITH PINK BOW & TEDDY BEAR */}
+        <motion.div
+          initial={{ opacity: 0, x: -24, rotate: -4 }}
+          animate={{ opacity: 1, x: 0, rotate: -3 }}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-[270px] sm:w-[330px] bg-white p-3.5 pb-12 shadow-[0_28px_60px_rgba(40,4,12,0.45)]"
         >
-          {[0, 1, 2, 3].map((i) => {
-            const filled = i < digits.length;
-            return (
-              <div
-                key={i}
-                className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all duration-200 ${
-                  filled
-                    ? 'bg-[#6E1423] border-[#6E1423] text-[#FAF5EC] scale-105 shadow-md'
-                    : 'bg-[#FAF5EC] border-[#C59B5F]/65 text-[#C59B5F]'
-                }`}
-              >
-                <span className="text-base">{filled ? '♥' : '•'}</span>
+          {/* Uploaded Pink Ribbon Bow Sticker on Top-Right Corner */}
+          <img
+            src={pinkBowImg}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-9 -right-8 w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-[0_6px_12px_rgba(40,4,12,0.35)] z-20"
+          />
+
+          {/* Polaroid Photo Area */}
+          <div
+            onClick={() => photoInputRef.current?.click()}
+            title="Click to place Appu's photo"
+            className="aspect-[4/4.6] w-full bg-[#F8DFE4] overflow-hidden cursor-pointer flex items-center justify-center group"
+          >
+            {coverPhoto ? (
+              <img
+                src={coverPhoto}
+                alt={config.recipientName}
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+              />
+            ) : (
+              <div className="p-6 text-center space-y-2">
+                <span className="text-4xl block">🌹</span>
+                <p className="font-display-rose italic text-2xl text-[#8C0F24]">
+                  {config.recipientName}&apos;s Photo
+                </p>
+                <p className="text-xs text-[#7E3A47] underline">
+                  Tap here to place her photo
+                </p>
               </div>
-            );
-          })}
-        </div>
+            )}
+          </div>
 
-        {/* Tactile Vintage Keypad */}
-        <div className="grid grid-cols-3 gap-3 max-w-[260px] mx-auto mb-6">
-          {keys.map((key) => {
-            const isAction = key === 'Clear' || key === '⌫';
-            return (
+          {/* Handwritten Caption on Polaroid Bottom */}
+          <p className="absolute bottom-2.5 inset-x-0 text-center font-hand text-3xl text-[#2B0C14] font-semibold">
+            {config.recipientName} <span className="text-[#D92B44]">❤️</span>
+          </p>
+
+          {/* Cute Teddy Bear Holding a Red Heart on Bottom-Left Corner */}
+          <svg
+            viewBox="0 0 110 120"
+            className="pointer-events-none absolute -bottom-7 -left-7 w-20 h-22 sm:w-24 sm:h-26 drop-shadow-[0_10px_16px_rgba(40,4,12,0.4)] z-20"
+          >
+            {/* Ears */}
+            <circle cx="30" cy="24" r="12" fill="#9A5B32" />
+            <circle cx="30" cy="24" r="6.5" fill="#C98A5B" />
+            <circle cx="76" cy="24" r="12" fill="#9A5B32" />
+            <circle cx="76" cy="24" r="6.5" fill="#C98A5B" />
+            {/* Body */}
+            <ellipse cx="53" cy="84" rx="26" ry="27" fill="#9A5B32" />
+            {/* Feet */}
+            <ellipse cx="35" cy="105" rx="11" ry="8" fill="#7D4522" />
+            <ellipse cx="71" cy="105" rx="11" ry="8" fill="#7D4522" />
+            {/* Head */}
+            <circle cx="53" cy="43" r="24" fill="#A6653A" />
+            {/* Snout */}
+            <ellipse cx="53" cy="50" rx="10" ry="8" fill="#DFB086" />
+            <ellipse cx="53" cy="46.5" rx="4" ry="3" fill="#3B1A0D" />
+            {/* Eyes */}
+            <circle cx="43" cy="39" r="3" fill="#2A0F07" />
+            <circle cx="63" cy="39" r="3" fill="#2A0F07" />
+            <circle cx="44" cy="38" r="1" fill="#FFFFFF" />
+            <circle cx="64" cy="38" r="1" fill="#FFFFFF" />
+            {/* Arms */}
+            <ellipse cx="30" cy="76" rx="9" ry="13" transform="rotate(-24 30 76)" fill="#8E522B" />
+            <ellipse cx="76" cy="76" rx="9" ry="13" transform="rotate(24 76 76)" fill="#8E522B" />
+            {/* Red Heart Held by Teddy */}
+            <path
+              d="M53 92 C53 92 36 81 36 71 C36 65 41 61 46 61 C49.5 61 52 63 53 66 C54 63 56.5 61 60 61 C65 61 70 65 70 71 C70 81 53 92 53 92 Z"
+              fill="#D92038"
+              stroke="#8C0F24"
+              strokeWidth="1.2"
+            />
+          </svg>
+        </motion.div>
+
+        {/* RIGHT: FROSTED LOCK ICON + HEADING + DOTS + GLASS KEYPAD */}
+        <motion.div
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-center text-center w-full max-w-xs"
+        >
+          {/* Translucent Circular Lock Icon */}
+          <div className="w-16 h-16 rounded-full bg-white/12 border border-white/25 backdrop-blur-sm flex items-center justify-center mb-5 shadow-inner">
+            <svg viewBox="0 0 36 36" className="w-8 h-8">
+              <path
+                d="M12 16 V12 C12 8.7 14.7 6 18 6 C21.3 6 24 8.7 24 12 V16"
+                fill="none"
+                stroke="#FFF7F8"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <rect
+                x="9"
+                y="15"
+                width="18"
+                height="14"
+                rx="3.5"
+                fill="#F59E0B"
+                stroke="#FFF7F8"
+                strokeWidth="1.6"
+              />
+              <circle cx="18" cy="21" r="1.8" fill="#5C2804" />
+              <line x1="18" y1="22.5" x2="18" y2="25.5" stroke="#5C2804" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </div>
+
+          <p className="font-hand text-2xl text-white/85 tracking-wide">
+            something special is waiting
+          </p>
+
+          <h1 className="font-display-rose italic text-3xl sm:text-4xl text-white mt-1 mb-5">
+            Enter our secret code
+          </h1>
+
+          {/* 4 Circular Code Dots */}
+          <div
+            className={`flex items-center justify-center gap-3.5 mb-3 ${
+              errorShake ? 'animate-shake' : ''
+            }`}
+          >
+            {[0, 1, 2, 3].map((i) => {
+              const filled = i < digits.length;
+              return (
+                <span
+                  key={i}
+                  className={`w-3 h-3 rounded-full transition-all duration-200 ${
+                    filled
+                      ? 'bg-white scale-125 shadow-[0_0_10px_rgba(255,255,255,0.9)]'
+                      : 'bg-white/35'
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <p className="text-[10px] uppercase tracking-[0.28em] text-white/65 mb-7">
+            HINT · HER BIRTHDAY · {config.passcode.slice(0, 2)} {config.passcode.slice(2)}
+          </p>
+
+          {/* Translucent Circular Numeric Keypad */}
+          <div className="grid grid-cols-3 gap-4 sm:gap-5">
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
               <button
-                key={key}
+                key={num}
                 type="button"
-                onClick={() => {
-                  if (key === 'Clear') setDigits('');
-                  else if (key === '⌫') handleDelete();
-                  else handleDigit(key);
-                }}
-                className={`h-13 rounded-full border transition-all active:scale-95 cursor-pointer flex items-center justify-center ${
-                  isAction
-                    ? 'border-[#C59B5F]/40 text-[#754E56] text-xs uppercase tracking-wider hover:bg-[#F3E8D8]'
-                    : 'border-[#6E1423]/20 bg-[#FAF5EC] hover:bg-[#6E1423] hover:text-[#FAF5EC] text-[#6E1423] font-serif-rose text-2xl font-medium shadow-sm'
-                }`}
+                onClick={() => handleDigit(num)}
+                className="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-white/12 hover:bg-white/24 active:scale-95 border border-white/25 text-white text-xl font-light flex items-center justify-center transition-all cursor-pointer"
               >
-                {key}
+                {num}
               </button>
-            );
-          })}
-        </div>
+            ))}
 
-        <p className="text-xs text-[#754E56] bg-[#F3E8D8]/80 border border-[#C59B5F]/35 py-2 px-4 inline-block rounded-full">
-          {config.passcodeHint}
-        </p>
+            {/* Empty bottom-left slot just like reference image */}
+            <div />
+
+            <button
+              type="button"
+              onClick={() => handleDigit('0')}
+              className="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-white/12 hover:bg-white/24 active:scale-95 border border-white/25 text-white text-xl font-light flex items-center justify-center transition-all cursor-pointer"
+            >
+              0
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDelete}
+              aria-label="Delete last digit"
+              className="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-white/12 hover:bg-white/24 active:scale-95 border border-white/25 text-white flex items-center justify-center transition-all cursor-pointer"
+            >
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="m12.5 9.5 5 5m0-5-5 5" />
+              </svg>
+            </button>
+          </div>
+        </motion.div>
       </div>
+
+      {/* Bottom Whisper Footer */}
+      <p className="mt-8 font-hand text-xl text-white/80 text-center">
+        made with all my love, for {config.recipientName} <span className="text-[#FF8DA1]">❤️</span>
+      </p>
     </motion.section>
   );
 }

@@ -104,5 +104,32 @@
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(110, 20, 35, 0.55);
+  background: rgba(158, 19, 43, 0.65);
+}
+
+/* Realistic Curled Sticky Note Styling */
+.sticky-note {
+  position: relative;
+  border-radius: 2px 2px 18px 2px;
+  box-shadow:
+    0 12px 24px rgba(107, 10, 27, 0.14),
+    0 2px 5px rgba(107, 10, 27, 0.08),
+    inset 0 -18px 26px rgba(158, 19, 43, 0.04);
+}
+
+.sticky-note::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    rgba(158, 19, 43, 0.14) 51%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+  border-radius: 0 0 14px 0;
+  pointer-events: none;
 }

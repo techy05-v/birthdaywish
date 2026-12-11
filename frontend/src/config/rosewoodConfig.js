@@ -18,9 +18,9 @@ export const ROSEWOOD_CONFIG = {
   passcode: '2411',
   passcodeHint: 'Hint: Try 2411 (or your special date)',
 
-  recipientName: 'Aurelia',
+  recipientName: 'Anitta',
   senderName: 'Always Yours',
-  birthdayDate: 'December 9',
+  birthdayDate: 'Happy Birthday, Anitta',
   heroSubtitle: 'A little keepsake made with all my heart.',
   heroNote:
     'Every smile you share, every quiet moment we have spent together, and every memory tucked inside these pages is a reminder of how lucky the world is to have you in it.',

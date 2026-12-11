@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { luxuryAudio } from '../utils/audioHaptics';
+import floralGarlandImg from '../assets/floral-garland.webp';
 
 export default function RosewoodLetter({ config }) {
   const [opened, setOpened] = useState(false);
@@ -14,7 +15,10 @@ export default function RosewoodLetter({ config }) {
       return;
     }
     if (typed >= fullText.length) return;
-    const t = setTimeout(() => setTyped((c) => Math.min(fullText.length, c + 3)), 22);
+    const t = setTimeout(
+      () => setTyped((c) => Math.min(fullText.length, c + 3)),
+      20
+    );
     return () => clearTimeout(t);
   }, [opened, typed, fullText]);
 
@@ -24,59 +28,89 @@ export default function RosewoodLetter({ config }) {
   };
 
   return (
-    <section id="letter" className="py-20 px-5 sm:px-8">
-      <div className="max-w-2xl mx-auto text-center">
-        <p className="text-[10px] uppercase tracking-[0.34em] text-[#754E56] mb-2">
-          Sealed With Love
+    <section
+      id="letter"
+      className="py-24 px-5 sm:px-8 bg-[#FAF0EC] text-center"
+    >
+      <div className="max-w-xl mx-auto">
+        <p className="font-hand text-2xl sm:text-3xl text-[#A81D38] mb-1">
+          words from my heart
         </p>
-        <h2 className="font-display-rose italic text-4xl sm:text-5xl text-[#6E1423] mb-10">
-          A Letter Just for You
+        <h2 className="font-display-rose italic text-4xl sm:text-5xl text-[#3B171D] font-normal">
+          A Letter For You
         </h2>
+        <div className="flex items-center justify-center gap-3 mt-4 mb-12">
+          <span className="w-12 h-[1px] bg-[#DFAAB4]" />
+          <span className="w-2 h-2 rotate-45 bg-[#D48394]" />
+          <span className="w-12 h-[1px] bg-[#DFAAB4]" />
+        </div>
 
         {!opened ? (
           <motion.button
             type="button"
             onClick={handleOpen}
             whileHover={{ y: -5, scale: 1.01 }}
-            className="group relative w-full max-w-md mx-auto block rosewood-paper rosewood-frame px-8 py-14 cursor-pointer focus:outline-none overflow-hidden"
+            className="group relative w-full max-w-md mx-auto block bg-[#FFFCFA] rounded-xl border border-[#EFE0E3] shadow-[0_20px_48px_rgba(92,28,42,0.12)] px-8 py-14 cursor-pointer focus:outline-none overflow-hidden"
           >
             <svg
               viewBox="0 0 400 180"
-              className="pointer-events-none absolute inset-0 w-full h-full opacity-40"
+              className="pointer-events-none absolute inset-0 w-full h-full opacity-55"
               preserveAspectRatio="none"
             >
-              <path d="M0,0 L200,108 L400,0" fill="rgba(228,183,185,0.22)" stroke="#C59B5F" strokeWidth="1" />
+              <path
+                d="M0,0 L200,108 L400,0"
+                fill="rgba(242,213,220,0.28)"
+                stroke="#E2BCC4"
+                strokeWidth="1.2"
+              />
             </svg>
 
             <div className="relative z-10 flex flex-col items-center gap-4">
-              {/* Glossy Rosewood Wax Seal */}
-              <div className="w-18 h-18 rounded-full bg-gradient-to-br from-[#A62135] via-[#6E1423] to-[#420913] border border-[#E4B7B9]/50 shadow-[0_10px_24px_rgba(77,12,23,0.4)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                <span className="text-2xl text-[#FAF5EC]">♥</span>
+              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#C21E3A] via-[#9E132B] to-[#630A1A] border border-[#F5C6CE]/50 shadow-[0_10px_24px_rgba(110,20,35,0.35)] flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span className="text-2xl text-[#FFF8F9]">♥</span>
               </div>
-
-              <p className="font-hand text-3xl text-[#6E1423] font-semibold">
-                For {config.recipientName}
+              <p className="font-hand text-3xl text-[#8C0F24] font-semibold">
+                To my dearest {config.recipientName}
               </p>
-              <span className="text-[10px] uppercase tracking-[0.26em] text-[#754E56]">
-                Tap the wax seal to open
+              <span className="text-[11px] uppercase tracking-[0.24em] text-[#8E5B66]">
+                Tap the wax seal to read
               </span>
             </div>
           </motion.button>
         ) : (
+          /* LINED NOTEBOOK LETTER SHEET WITH PINK TAPE & FLORAL CORNER */
           <motion.article
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="rosewood-paper rosewood-frame p-8 sm:p-12 text-left space-y-5"
+            transition={{ duration: 0.65 }}
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(to bottom, transparent 0px, transparent 35px, rgba(226, 198, 204, 0.45) 35px, rgba(226, 198, 204, 0.45) 36px)',
+              backgroundPosition: '0 24px',
+            }}
+            className="relative bg-[#FFFCFA] rounded-xl border border-[#EFE1E4] shadow-[0_24px_60px_rgba(92,28,42,0.12)] px-7 sm:px-11 pt-12 pb-10 text-left overflow-visible"
           >
-            <p className="font-hand text-4xl text-[#6E1423] font-semibold">
-              {config.letter.salutation} {config.recipientName},
+            {/* Top-Left Translucent Pink Washi Tape */}
+            <span className="pointer-events-none absolute -top-3.5 left-8 sm:left-12 w-24 sm:w-28 h-7 bg-[#EEAEB9]/75 backdrop-blur-[1px] rotate-[-2.5deg] rounded-[2px] shadow-xs" />
+
+            {/* Top-Right Watercolor Floral Garland */}
+            <img
+              src={floralGarlandImg}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-6 -right-5 w-28 sm:w-36 opacity-90 rotate-180"
+            />
+
+            {/* Handwritten Crimson Salutation */}
+            <p className="font-hand text-3xl sm:text-4xl text-[#9E1832] font-semibold leading-[36px] mb-5 pr-16">
+              To my dearest {config.recipientName},
             </p>
 
-            <p className="font-serif-rose text-xl sm:text-[1.35rem] leading-[1.85] text-[#3B1820] whitespace-pre-line min-h-[190px]">
+            {/* Handwritten Letter Body Aligned to Notebook Lines */}
+            <p className="font-hand text-2xl sm:text-[1.7rem] leading-[36px] text-[#3F1B22] whitespace-pre-line min-h-[220px]">
               {fullText.slice(0, typed)}
               {typed < fullText.length && (
-                <span className="inline-block w-[2px] h-5 bg-[#6E1423] ml-0.5 align-middle animate-pulse" />
+                <span className="inline-block w-[2px] h-5 bg-[#9E1832] ml-0.5 align-middle animate-pulse" />
               )}
             </p>
 
@@ -84,24 +118,24 @@ export default function RosewoodLetter({ config }) {
               <button
                 type="button"
                 onClick={() => setTyped(fullText.length)}
-                className="text-[10px] uppercase tracking-[0.22em] text-[#754E56] hover:text-[#6E1423] cursor-pointer"
+                className="mt-4 text-xs uppercase tracking-[0.2em] text-[#9E1832]/75 hover:text-[#9E1832] cursor-pointer"
               >
                 Show full letter →
               </button>
             ) : (
-              <div className="pt-6 border-t border-[#C59B5F]/35 flex items-end justify-between gap-4">
+              <div className="mt-6 pt-3 flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.24em] text-[#754E56]">
+                  <p className="font-hand text-xl text-[#8A505C]">
                     {config.letter.closing}
                   </p>
-                  <p className="font-hand text-3xl text-[#6E1423] mt-1">
-                    {config.senderName}
+                  <p className="font-hand text-3xl text-[#9E1832] font-semibold leading-tight">
+                    {config.senderName} ❤️
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOpened(false)}
-                  className="text-xs text-[#754E56] underline hover:text-[#6E1423] cursor-pointer"
+                  className="text-xs text-[#8A505C] underline hover:text-[#9E1832] cursor-pointer"
                 >
                   Seal envelope
                 </button>

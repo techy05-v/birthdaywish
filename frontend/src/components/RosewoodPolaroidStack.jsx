@@ -1,39 +1,33 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { luxuryAudio } from '../utils/audioHaptics';
+import floralGarlandImg from '../assets/floral-garland.webp';
 
 export default function RosewoodPolaroidStack({ polaroids, onAddPhotos }) {
-  const [order, setOrder] = useState(() => polaroids.map((_, i) => i));
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [tossDirection, setTossDirection] = useState(1);
   const inputRef = useRef(null);
 
-  // Sync if user adds more photos
-  const normalizedOrder =
-    order.length === polaroids.length
-      ? order
-      : polaroids.map((_, i) => i);
+  const count = polaroids.length;
+  const safeActive = activeIndex % count;
 
-  const cycleNext = () => {
+  const tossNext = (dir = 1) => {
+    setTossDirection(dir);
     luxuryAudio.playPageTurn();
-    setOrder((prev) => {
-      const base = prev.length === polaroids.length ? prev : polaroids.map((_, i) => i);
-      const [first, ...rest] = base;
-      return [...rest, first];
-    });
+    setActiveIndex((prev) => (prev + 1) % count);
   };
 
-  const cyclePrev = () => {
-    luxuryAudio.playPageTurn();
-    setOrder((prev) => {
-      const base = prev.length === polaroids.length ? prev : polaroids.map((_, i) => i);
-      const last = base[base.length - 1];
-      return [last, ...base.slice(0, -1)];
-    });
-  };
-
-  const topIndex = normalizedOrder[0];
+  // Build visible stack of up to 4 cards starting from safeActive
+  const visibleIndices = Array.from(
+    { length: Math.min(4, count) },
+    (_, offset) => (safeActive + offset) % count
+  ).reverse();
 
   return (
-    <section id="polaroids" className="py-20 px-5 sm:px-8">
+    <section
+      id="polaroids"
+      className="relative py-24 px-5 sm:px-8 bg-[#FAF0EC] overflow-hidden text-center select-none"
+    >
       <input
         ref={inputRef}
         type="file"
@@ -46,121 +40,147 @@ export default function RosewoodPolaroidStack({ polaroids, onAddPhotos }) {
         className="hidden"
       />
 
-      <div className="max-w-4xl mx-auto text-center">
-        <p className="text-[10px] uppercase tracking-[0.34em] text-[#754E56] mb-2">
-          Polaroid Stack
+      {/* Watercolor Floral Garland in Top-Right Corner */}
+      <img
+        src={floralGarlandImg}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-6 -right-8 w-44 sm:w-64 opacity-85 rotate-180"
+      />
+
+      <div className="relative z-10 max-w-xl mx-auto flex flex-col items-center">
+        {/* Handwritten Crimson Eyebrow */}
+        <p className="font-hand text-2xl sm:text-3xl text-[#A81D38] mb-1">
+          a pocketful of memories
         </p>
-        <h2 className="font-display-rose italic text-4xl sm:text-5xl text-[#6E1423] mb-3">
-          Captured Moments
+
+        {/* Classic Italic Serif Heading */}
+        <h2 className="font-display-rose italic text-4xl sm:text-5xl text-[#3B171D] font-normal">
+          Moments With You
         </h2>
-        <p className="font-hand text-2xl text-[#754E56] mb-6">
-          Tap or drag the top Polaroid to flip through the stack
-        </p>
 
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="mb-10 px-6 py-2.5 rounded-full border border-[#6E1423]/40 text-[#6E1423] hover:bg-[#6E1423] hover:text-[#FAF5EC] text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
-        >
-          + Add Her Photos
-        </button>
+        {/* Delicate Hairline + Diamond Divider */}
+        <div className="flex items-center justify-center gap-3 mt-4 mb-10">
+          <span className="w-12 h-[1px] bg-[#DFAAB4]" />
+          <span className="w-2 h-2 rotate-45 bg-[#D48394]" />
+          <span className="w-12 h-[1px] bg-[#DFAAB4]" />
+        </div>
 
-        {/* Interactive Stacked Polaroids */}
-        <div className="relative h-[430px] sm:h-[460px] w-full max-w-[330px] sm:max-w-[360px] mx-auto select-none">
-          <AnimatePresence>
-            {normalizedOrder
-              .slice(0, 4)
-              .reverse()
-              .map((photoIdx, stackPos, arr) => {
-                const item = polaroids[photoIdx];
-                const isTop = stackPos === arr.length - 1;
-                const depth = arr.length - 1 - stackPos;
+        {/* Clean Stacked White Polaroid Deck */}
+        <div className="relative w-[300px] sm:w-[350px] h-[420px] sm:h-[470px] mx-auto">
+          <AnimatePresence custom={tossDirection} mode="popLayout">
+            {visibleIndices.map((photoIdx, stackPos, arr) => {
+              const item = polaroids[photoIdx];
+              const isTop = stackPos === arr.length - 1;
+              const depth = arr.length - 1 - stackPos;
+              const restingRotate = isTop
+                ? -2.2
+                : depth === 1
+                ? 2.6
+                : depth === 2
+                ? -3.5
+                : 1.5;
 
-                return (
-                  <motion.div
-                    key={item.id}
-                    style={{ zIndex: stackPos + 1 }}
-                    initial={{ scale: 0.92, opacity: 0 }}
-                    animate={{
-                      scale: 1 - depth * 0.045,
-                      y: depth * 12,
-                      rotate: isTop ? item.tilt : item.tilt * 1.4,
-                      opacity: 1 - depth * 0.14,
-                    }}
-                    exit={{ x: 260, rotate: 18, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 220, damping: 22 }}
-                    drag={isTop ? 'x' : false}
-                    dragConstraints={{ left: 0, right: 0 }}
-                    onDragEnd={(_, info) => {
-                      if (Math.abs(info.offset.x) > 70) cycleNext();
-                    }}
-                    onClick={() => isTop && cycleNext()}
-                    className={`absolute inset-0 bg-[#FFFDF8] p-3.5 pb-12 rounded-sm border border-[#E6D6C3] shadow-[0_22px_48px_rgba(77,12,23,0.16)] ${
-                      isTop ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
-                    }`}
-                  >
-                    {/* Blush Washi Tape Accent */}
-                    <span className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-5 bg-[#E4B7B9]/60 border border-white/50 rotate-[-2deg]" />
+              return (
+                <motion.div
+                  key={item.id}
+                  custom={tossDirection}
+                  style={{ zIndex: stackPos + 1 }}
+                  initial={{ scale: 0.94, opacity: 0 }}
+                  animate={{
+                    scale: 1 - depth * 0.035,
+                    y: depth * 8,
+                    x: depth * (depth % 2 === 0 ? -4 : 5),
+                    rotate: restingRotate,
+                    opacity: 1 - depth * 0.1,
+                  }}
+                  exit={(dir) => ({
+                    x: dir * 320,
+                    y: 40,
+                    rotate: dir * 20,
+                    opacity: 0,
+                    transition: { duration: 0.36, ease: 'easeOut' },
+                  })}
+                  transition={{ type: 'spring', stiffness: 240, damping: 24 }}
+                  drag={isTop ? 'x' : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.85}
+                  onDragEnd={(_, info) => {
+                    if (Math.abs(info.offset.x) > 65 || Math.abs(info.velocity.x) > 300) {
+                      tossNext(info.offset.x >= 0 ? 1 : -1);
+                    }
+                  }}
+                  onClick={() => isTop && tossNext(1)}
+                  className={`absolute inset-0 bg-white p-3.5 pb-14 rounded-[12px] shadow-[0_18px_42px_rgba(92,28,42,0.16)] border border-[#F2E4E6] ${
+                    isTop ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
+                  }`}
+                >
+                  {/* Full-Bleed Inner Photo */}
+                  <div className="w-full h-full rounded-[4px] overflow-hidden bg-[#F5E4E8] flex items-center justify-center">
+                    {item.src ? (
+                      <img
+                        src={item.src}
+                        alt={item.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover pointer-events-none"
+                      />
+                    ) : (
+                      <div className="p-6 text-center space-y-2">
+                        <span className="text-3xl text-[#BE1F3E] block">♥</span>
+                        <p className="font-display-rose italic text-2xl text-[#3B171D]">
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-[#8C5B66]">
+                          Add her photos below to fill this Polaroid
+                        </p>
+                      </div>
+                    )}
+                  </div>
 
-                    <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#754E56] mb-2">
-                      <span>{item.date}</span>
-                      <span>
-                        {photoIdx + 1} / {polaroids.length}
-                      </span>
-                    </div>
-
-                    <div className="aspect-[4/4.2] w-full bg-[#F3E8D8] overflow-hidden border border-[#E6D6C3] flex items-center justify-center">
-                      {item.src ? (
-                        <img
-                          src={item.src}
-                          alt={item.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover pointer-events-none"
-                        />
-                      ) : (
-                        <div className="p-6 text-center space-y-2">
-                          <span className="text-2xl text-[#6E1423]">♥</span>
-                          <p className="font-display-rose italic text-2xl text-[#6E1423]">
-                            {item.title}
-                          </p>
-                          <p className="text-[11px] text-[#754E56]">
-                            Click “+ Add Her Photos” above
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-3 text-center">
-                      <p className="font-hand text-2xl text-[#3B1820] leading-tight">
-                        {item.caption}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })}
+                  {/* Clean Handwritten Caption on White Bottom Margin */}
+                  <p className="absolute bottom-3.5 inset-x-4 text-center font-hand text-2xl sm:text-[1.7rem] text-[#5B2A34] truncate">
+                    {item.title.toLowerCase()}
+                  </p>
+                </motion.div>
+              );
+            })}
           </AnimatePresence>
         </div>
 
-        {/* Stack Navigation Controls */}
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <button
-            type="button"
-            onClick={cyclePrev}
-            className="px-5 py-2 rounded-full border border-[#6E1423]/35 text-[#6E1423] hover:bg-[#6E1423] hover:text-[#FAF5EC] text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
-          >
-            ← Prev
-          </button>
-          <span className="font-hand text-xl text-[#754E56] min-w-[90px]">
-            {topIndex + 1} of {polaroids.length}
-          </span>
-          <button
-            type="button"
-            onClick={cycleNext}
-            className="px-5 py-2 rounded-full border border-[#6E1423]/35 text-[#6E1423] hover:bg-[#6E1423] hover:text-[#FAF5EC] text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
-          >
-            Next →
-          </button>
+        {/* Crimson Pill & Rose Dots Pagination */}
+        <div className="mt-9 flex items-center justify-center gap-2">
+          {polaroids.map((p, idx) => {
+            const active = idx === safeActive;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                aria-label={`View photo ${idx + 1}`}
+                onClick={() => {
+                  luxuryAudio.playPageTurn();
+                  setActiveIndex(idx);
+                }}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  active ? 'w-7 bg-[#B81E3B]' : 'w-1.5 bg-[#DFB0BA] hover:bg-[#C97B8C]'
+                }`}
+              />
+            );
+          })}
         </div>
+
+        {/* Handwritten Toss Whisper */}
+        <p className="mt-4 font-hand text-xl sm:text-2xl text-[#8A505C]">
+          toss the photo aside to see the next one
+        </p>
+
+        {/* Discreet Add Photos Trigger */}
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          className="mt-4 text-[11px] uppercase tracking-[0.22em] text-[#A81D38]/75 hover:text-[#A81D38] underline underline-offset-4 cursor-pointer"
+        >
+          + add her photos
+        </button>
       </div>
     </section>
   );

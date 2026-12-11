@@ -1,6 +1,7 @@
 import { forwardRef, useRef, useState } from 'react';
 import HTMLFlipBook from 'react-pageflip';
 import { luxuryAudio } from '../utils/audioHaptics';
+import floralGarlandImg from '../assets/floral-garland.webp';
 
 const AlbumPage = forwardRef(function AlbumPage({ children, className = '' }, ref) {
   return (
@@ -10,186 +11,136 @@ const AlbumPage = forwardRef(function AlbumPage({ children, className = '' }, re
   );
 });
 
-export default function RosewoodAlbum({ config, polaroids }) {
+export default function RosewoodAlbum({ polaroids }) {
   const bookRef = useRef(null);
   const [pageIdx, setPageIdx] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
 
-  const flipNext = () => bookRef.current?.pageFlip()?.flipNext();
-  const flipPrev = () => bookRef.current?.pageFlip()?.flipPrev();
+  const total = polaroids.length;
+
+  const goToPage = (idx) => {
+    bookRef.current?.pageFlip()?.flip(idx);
+  };
 
   return (
     <section
       id="album"
-      className="py-20 px-4 sm:px-8 bg-[#F3E8D8]/75 border-y border-[#C59B5F]/35"
+      className="relative py-24 px-5 sm:px-8 bg-[#FCF6F3] overflow-hidden text-center select-none"
     >
-      <div className="max-w-5xl mx-auto text-center">
-        <p className="text-[10px] uppercase tracking-[0.34em] text-[#754E56] mb-2">
-          Keepsake Scrapbook
+      {/* Soft Rose Floral Bloom Peeking from Top-Left Corner */}
+      <img
+        src={floralGarlandImg}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-10 -left-14 w-44 sm:w-64 opacity-85 -rotate-12"
+      />
+
+      <div className="relative z-10 max-w-xl mx-auto flex flex-col items-center">
+        {/* Handwritten Crimson Eyebrow */}
+        <p className="font-hand text-2xl sm:text-3xl text-[#A81D38] mb-1">
+          turn the pages of us
         </p>
-        <h2 className="font-display-rose italic text-4xl sm:text-5xl text-[#6E1423] mb-3">
-          Our Turning Photo Album
+
+        {/* Classic Italic Serif Heading */}
+        <h2 className="font-display-rose italic text-4xl sm:text-5xl text-[#3B171D] font-normal">
+          Our Little Album
         </h2>
-        <p className="font-hand text-2xl text-[#754E56] mb-10">
-          Drag any page corner or use the arrows to turn the pages
-        </p>
 
-        <div className="relative flex flex-col items-center">
-          <div className="w-full flex justify-center">
-            <HTMLFlipBook
-              ref={bookRef}
-              width={360}
-              height={490}
-              size="stretch"
-              minWidth={270}
-              maxWidth={430}
-              minHeight={380}
-              maxHeight={530}
-              maxShadowOpacity={0.38}
-              showCover={true}
-              mobileScrollSupport={true}
-              usePortrait={true}
-              flippingTime={850}
-              drawShadow={true}
-              renderOnlyPageLengthChange={true}
-              onFlip={(e) => {
-                setPageIdx(e.data);
-                luxuryAudio.playPageTurn();
-              }}
-              onInit={(e) => {
-                setTotalPages(e.object?.getPageCount?.() || polaroids.length + 3);
-              }}
-              className="mx-auto drop-shadow-[0_24px_42px_rgba(77,12,23,0.2)]"
-            >
-              {/* Rosewood Velvet Cover */}
-              <AlbumPage className="rosewood-velvet border border-[#C59B5F]/65 text-[#FAF5EC]">
-                <div className="relative w-full h-full p-8 flex flex-col items-center justify-between text-center">
-                  <div className="pointer-events-none absolute inset-4 border border-[#C59B5F]/45" />
-                  <p className="text-[9px] uppercase tracking-[0.34em] text-[#E4B7B9] pt-2">
-                    Rosewood Edition
-                  </p>
-                  <div className="my-auto space-y-4">
-                    <span className="text-2xl text-[#C59B5F]">♥</span>
-                    <h3 className="font-display-rose italic text-4xl text-[#FAF5EC] leading-tight">
-                      The Story of<br />{config.recipientName}
-                    </h3>
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-[#E4B7B9]">
-                      {config.birthdayDate}
-                    </p>
-                  </div>
-                  <p className="font-hand text-xl text-[#E4B7B9]">
-                    Turn cover to open →
-                  </p>
-                </div>
-              </AlbumPage>
-
-              {/* Dedication Page */}
-              <AlbumPage className="rosewood-paper text-[#3B1820] border border-[#C59B5F]/35">
-                <div className="relative w-full h-full p-8 flex flex-col justify-between text-center">
-                  <div className="pointer-events-none absolute inset-4 border border-[#C59B5F]/30" />
-                  <span className="text-[9px] uppercase tracking-[0.3em] text-[#754E56]">
-                    Ex Libris
-                  </span>
-                  <div className="my-auto space-y-4">
-                    <p className="font-display-rose italic text-3xl text-[#6E1423]">
-                      For {config.recipientName}
-                    </p>
-                    <p className="font-serif-rose text-lg text-[#5E3740] leading-relaxed">
-                      “A small book of warm memories, held together with love and meant to be opened whenever you want to smile.”
-                    </p>
-                    <p className="font-hand text-2xl text-[#6E1423]">
-                      — {config.senderName}
-                    </p>
-                  </div>
-                  <span className="text-xs text-[#C59B5F]">♥</span>
-                </div>
-              </AlbumPage>
-
-              {/* Framed Memory Pages */}
-              {polaroids.map((item, idx) => (
-                <AlbumPage
-                  key={item.id}
-                  className="rosewood-paper text-[#3B1820] border border-[#C59B5F]/35"
-                >
-                  <div className="relative w-full h-full p-6 flex flex-col justify-between text-center">
-                    <div className="pointer-events-none absolute inset-3.5 border border-[#C59B5F]/25" />
-
-                    <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.24em] text-[#754E56]">
-                      <span>{item.date}</span>
-                      <span>0{idx + 1}</span>
-                    </div>
-
-                    <div className="my-3 bg-white p-2.5 pb-6 border border-[#E6D6C3] shadow-md">
-                      <div className="aspect-[4/4] bg-[#F3E8D8] overflow-hidden flex items-center justify-center">
-                        {item.src ? (
-                          <img
-                            src={item.src}
-                            alt={item.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="font-display-rose italic text-xl text-[#6E1423] p-4">
-                            {item.title}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <h4 className="font-display-rose text-xl text-[#6E1423]">
-                        {item.title}
-                      </h4>
-                      <p className="font-hand text-xl text-[#5E3740] leading-snug">
-                        “{item.caption}”
-                      </p>
-                    </div>
-                  </div>
-                </AlbumPage>
-              ))}
-
-              {/* Back Cover */}
-              <AlbumPage className="rosewood-velvet border border-[#C59B5F]/65 text-[#FAF5EC]">
-                <div className="relative w-full h-full p-8 flex flex-col items-center justify-center text-center">
-                  <div className="pointer-events-none absolute inset-4 border border-[#C59B5F]/35" />
-                  <span className="text-2xl text-[#C59B5F] mb-3">♥</span>
-                  <p className="font-display-rose italic text-3xl text-[#FAF5EC]">
-                    Forever &amp; Always
-                  </p>
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-[#E4B7B9] mt-3">
-                    Made with love by {config.senderName}
-                  </p>
-                </div>
-              </AlbumPage>
-            </HTMLFlipBook>
-          </div>
-
-          <div className="mt-8 flex items-center justify-center gap-5">
-            <button
-              type="button"
-              onClick={flipPrev}
-              disabled={pageIdx === 0}
-              className="px-5 py-2 rounded-full border border-[#6E1423]/35 text-[#6E1423] hover:bg-[#6E1423] hover:text-[#FAF5EC] disabled:opacity-35 text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
-            >
-              ← Prev
-            </button>
-            <span className="font-hand text-xl text-[#754E56] min-w-[100px]">
-              {pageIdx === 0
-                ? 'Front Cover'
-                : totalPages > 0 && pageIdx >= totalPages - 1
-                ? 'Back Cover'
-                : `Page ${pageIdx}`}
-            </span>
-            <button
-              type="button"
-              onClick={flipNext}
-              disabled={totalPages > 0 && pageIdx >= totalPages - 1}
-              className="px-5 py-2 rounded-full border border-[#6E1423]/35 text-[#6E1423] hover:bg-[#6E1423] hover:text-[#FAF5EC] disabled:opacity-35 text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
-            >
-              Next →
-            </button>
-          </div>
+        {/* Delicate Hairline + Diamond Divider */}
+        <div className="flex items-center justify-center gap-3 mt-4 mb-10">
+          <span className="w-12 h-[1px] bg-[#DFAAB4]" />
+          <span className="w-2 h-2 rotate-45 bg-[#D48394]" />
+          <span className="w-12 h-[1px] bg-[#DFAAB4]" />
         </div>
+
+        {/* Clean Crisp White Real-Book PageFlip Container */}
+        <div className="w-full max-w-[340px] sm:max-w-[380px] mx-auto flex justify-center">
+          <HTMLFlipBook
+            ref={bookRef}
+            width={340}
+            height={460}
+            size="stretch"
+            minWidth={280}
+            maxWidth={380}
+            minHeight={390}
+            maxHeight={500}
+            maxShadowOpacity={0.28}
+            showCover={false}
+            mobileScrollSupport={true}
+            usePortrait={true}
+            flippingTime={780}
+            drawShadow={true}
+            renderOnlyPageLengthChange={true}
+            onFlip={(e) => {
+              setPageIdx(e.data);
+              luxuryAudio.playPageTurn();
+            }}
+            className="mx-auto rounded-2xl shadow-[0_22px_50px_rgba(92,28,42,0.12)]"
+          >
+            {polaroids.map((item, idx) => (
+              <AlbumPage
+                key={item.id}
+                className="bg-white rounded-2xl border border-[#F3E5E7]"
+              >
+                <div className="w-full h-full p-3.5 pb-4 flex flex-col justify-between bg-white">
+                  {/* Large Rounded Edge-to-Edge Photo */}
+                  <div className="w-full flex-1 min-h-0 rounded-xl overflow-hidden bg-[#F7E8EC] flex items-center justify-center">
+                    {item.src ? (
+                      <img
+                        src={item.src}
+                        alt={item.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="p-6 text-center space-y-2">
+                        <span className="text-3xl text-[#BE1F3E] block">♥</span>
+                        <p className="font-display-rose italic text-2xl text-[#3B171D]">
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-[#8C5B66]">
+                          Add her photos above to fill this page
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Row: Handwritten Caption Left + Fraction Counter Right */}
+                  <div className="pt-3 px-1.5 flex items-baseline justify-between gap-3">
+                    <p className="font-hand text-xl sm:text-2xl text-[#4D2029] text-left truncate">
+                      {item.caption.toLowerCase()}
+                    </p>
+                    <span className="text-xs text-[#A88990] font-medium shrink-0">
+                      {idx + 1}/{total}
+                    </span>
+                  </div>
+                </div>
+              </AlbumPage>
+            ))}
+          </HTMLFlipBook>
+        </div>
+
+        {/* Crimson Pill & Rose Dots Pagination */}
+        <div className="mt-8 flex items-center justify-center gap-2">
+          {polaroids.map((p, idx) => {
+            const active = idx === pageIdx;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                aria-label={`Turn to page ${idx + 1}`}
+                onClick={() => goToPage(idx)}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  active ? 'w-7 bg-[#B81E3B]' : 'w-1.5 bg-[#DFB0BA] hover:bg-[#C97B8C]'
+                }`}
+              />
+            );
+          })}
+        </div>
+
+        {/* Handwritten Page-Corner Whisper */}
+        <p className="mt-4 font-hand text-xl sm:text-2xl text-[#8A505C]">
+          drag the page corners, just like a real book
+        </p>
       </div>
     </section>
   );
