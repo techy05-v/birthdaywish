@@ -18,9 +18,9 @@ export const ROSEWOOD_CONFIG = {
   passcode: '2411',
   passcodeHint: 'Hint: Try 2411 (or your special date)',
 
-  recipientName: 'Anitta',
+  recipientName: 'Alexa',
   senderName: 'Always Yours',
-  birthdayDate: 'Happy Birthday, Anitta',
+  birthdayDate: 'Happy Birthday, Alexa',
   heroSubtitle: 'A little keepsake made with all my heart.',
   heroNote:
     'Every smile you share, every quiet moment we have spent together, and every memory tucked inside these pages is a reminder of how lucky the world is to have you in it.',
@@ -31,7 +31,7 @@ export const ROSEWOOD_CONFIG = {
       date: 'Golden Hour',
       title: 'My Favorite Smile',
       caption: 'The kind of warmth that makes every ordinary day feel special.',
-      src: AUTO_PHOTOS[0] || null,
+      src: AUTO_PHOTOS[0] || 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=900&q=80',
       tilt: -4,
     },
     {
@@ -39,7 +39,7 @@ export const ROSEWOOD_CONFIG = {
       date: 'Late Evening',
       title: 'Unfiltered Laughter',
       caption: 'Still my absolute favorite sound in the entire world.',
-      src: AUTO_PHOTOS[1] || null,
+      src: AUTO_PHOTOS[1] || 'https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=900&q=80',
       tilt: 3,
     },
     {
@@ -47,7 +47,7 @@ export const ROSEWOOD_CONFIG = {
       date: 'Quiet Moments',
       title: 'Coffee & Long Talks',
       caption: 'Hours that always feel like five minutes with you.',
-      src: AUTO_PHOTOS[2] || null,
+      src: AUTO_PHOTOS[2] || 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
       tilt: -2.5,
     },
     {
@@ -55,7 +55,7 @@ export const ROSEWOOD_CONFIG = {
       date: 'Core Memory',
       title: 'Timeless & Rare',
       caption: 'A frame I want to remember forever.',
-      src: AUTO_PHOTOS[3] || null,
+      src: AUTO_PHOTOS[3] || 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80',
       tilt: 2.5,
     },
     {
@@ -63,7 +63,7 @@ export const ROSEWOOD_CONFIG = {
       date: 'Always & Forever',
       title: 'To Your Brightest Year',
       caption: 'Here is to every beautiful chapter waiting ahead.',
-      src: AUTO_PHOTOS[4] || null,
+      src: AUTO_PHOTOS[4] || 'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=900&q=80',
       tilt: -1.5,
     },
   ],
