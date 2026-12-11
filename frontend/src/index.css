@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --cream: #FAF5EC;
+    --parchment: #F3E8D8;
+    --rosewood: #6E1423;
+    --rosewood-dark: #4D0C17;
+    --blush: #E4B7B9;
+    --gold: #C59B5F;
+    --ink: #3B1820;
+    --ink-soft: #754E56;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-hand: 'Caveat', cursive;
+    --font-sans: 'Montserrat', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FAF5EC;
+    color: #3B1820;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #FAF5EC;
+    background-image:
+      radial-gradient(rgba(110, 20, 35, 0.04) 1px, transparent 0),
+      radial-gradient(circle at 50% 0%, rgba(228, 183, 185, 0.25), transparent 55%);
+    background-size: 20px 20px, 100% 100%;
+  }
+}
+
+.font-serif-rose {
+  font-family: var(--font-serif);
+}
+
+.font-display-rose {
+  font-family: var(--font-display);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.rosewood-paper {
+  background-color: #FFFBF4;
+  background-image: radial-gradient(rgba(110, 20, 35, 0.03) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+.rosewood-velvet {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(228, 183, 185, 0.16), transparent 55%),
+    linear-gradient(150deg, #7E192A 0%, #631120 55%, #470A15 100%);
+}
+
+.rosewood-frame {
+  border: 1px solid rgba(197, 155, 95, 0.55);
+  box-shadow:
+    0 24px 65px rgba(77, 12, 23, 0.1),
+    inset 0 0 0 7px #FFFBF4,
+    inset 0 0 0 8px rgba(197, 155, 95, 0.26);
+}
+
+@keyframes flameDance {
+  0%, 100% {
+    transform: translateX(-50%) scale(1, 1) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(-50%) scale(0.95, 1.08) rotate(2deg);
+  }
+}
+
+.animate-flame-dance {
+  animation: flameDance 1.2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.animate-shake {
+  animation: shakeX 0.36s ease-in-out;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF5EC;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(110, 20, 35, 0.3);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 20, 35, 0.55);
+}
