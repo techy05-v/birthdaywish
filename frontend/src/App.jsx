@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
 import { ROSEWOOD_CONFIG } from './config/rosewoodConfig';
 import RosewoodLockScreen from './components/RosewoodLockScreen';
 import RosewoodHero from './components/RosewoodHero';
@@ -63,7 +64,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDF1F3] text-[#3D0D18]">
+    <>
+      <Analytics />
+      <div className="min-h-screen bg-[#FDF1F3] text-[#3D0D18]">
       {/* 1. 4-DIGIT SECRET PASSCODE LOCK SCREEN */}
       <AnimatePresence>
         {!unlocked && (
@@ -162,6 +165,7 @@ export default function App() {
           </main>
         </motion.div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
