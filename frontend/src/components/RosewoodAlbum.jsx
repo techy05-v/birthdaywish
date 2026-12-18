@@ -83,13 +83,12 @@ export default function RosewoodAlbum({ polaroids }) {
               >
                 <div className="w-full h-full p-3.5 pb-4 flex flex-col justify-between bg-white">
                   {/* Large Rounded Edge-to-Edge Photo */}
-                  <div className="w-full flex-1 min-h-0 rounded-xl overflow-hidden bg-[#F7E8EC] flex items-center justify-center">
+                  <div className="w-full h-[365px] sm:h-[395px] rounded-xl overflow-hidden bg-[#F7E8EC] flex items-center justify-center">
                     {item.src ? (
                       <img
                         src={item.src}
                         alt={item.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover block"
                       />
                     ) : (
                       <div className="p-6 text-center space-y-2">
