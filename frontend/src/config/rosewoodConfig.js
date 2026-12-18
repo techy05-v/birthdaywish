@@ -1,72 +1,125 @@
 // ============================================================
 // ROSEWOOD BIRTHDAY KEEPSAKE — CENTRAL CONFIGURATION
-// Edit the passcode, name, photos, reasons, and letter here!
-// Any photos dropped into src/assets/photos/ load automatically.
+// Automatically loads all photos from src/assets/images/
 // ============================================================
 
-const folderPhotos = import.meta.glob(
-  '../assets/photos/*.{jpg,jpeg,png,webp,gif,JPG,JPEG,PNG,WEBP,GIF}',
-  { eager: true, import: 'default' }
-);
+import image1 from '../assets/images/image1.jpg';
+import image2 from '../assets/images/image2.jpg';
+import image3 from '../assets/images/image3.jpg';
+import image4 from '../assets/images/image4.jpg';
+import image5 from '../assets/images/image5.jpg';
+import image6 from '../assets/images/image6.jpg';
+import image7 from '../assets/images/image7.jpg';
+import image8 from '../assets/images/image8.jpg';
+import image9 from '../assets/images/image9.jpg';
+import image10 from '../assets/images/image10.jpg';
 
-export const AUTO_PHOTOS = Object.entries(folderPhotos)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([, src]) => src);
+export const AUTO_PHOTOS = [
+  image1,
+  image2,
+  image3,
+  image4,
+  image5,
+  image6,
+  image7,
+  image8,
+  image9,
+  image10,
+];
+
+const PHOTO_METADATA = [
+  {
+    date: 'Golden Hour',
+    title: 'My Favorite Smile',
+    caption: 'The kind of warmth that makes every ordinary day feel special.',
+    tilt: -3.5,
+  },
+  {
+    date: 'Late Evening',
+    title: 'Unfiltered Laughter',
+    caption: 'Still my absolute favorite sound in the entire world.',
+    tilt: 2.8,
+  },
+  {
+    date: 'Quiet Moments',
+    title: 'The Day It All Began',
+    caption: 'Hours that always feel like five minutes with you.',
+    tilt: -2.2,
+  },
+  {
+    date: 'Core Memory',
+    title: 'My Whole Heart, One Frame',
+    caption: 'A frame I want to remember forever.',
+    tilt: 2.4,
+  },
+  {
+    date: 'Sunlit Afternoon',
+    title: 'Effortless Grace',
+    caption: 'You make every place look brighter just by being there.',
+    tilt: -2.6,
+  },
+  {
+    date: 'Sweet Escape',
+    title: 'Little Everyday Magic',
+    caption: 'Moments I wish I could pause and replay.',
+    tilt: 2.1,
+  },
+  {
+    date: 'Pure Joy',
+    title: 'Favorite Person',
+    caption: 'So grateful for every laugh we share.',
+    tilt: -1.8,
+  },
+  {
+    date: 'Timeless',
+    title: 'Forever in Gold',
+    caption: 'One of my all-time favorite photos of you.',
+    tilt: 2.6,
+  },
+  {
+    date: 'Cherished',
+    title: 'Always Smiling',
+    caption: 'Never ever lose this spark.',
+    tilt: -2.4,
+  },
+  {
+    date: 'Always & Forever',
+    title: 'To Your Brightest Year',
+    caption: 'Here is to every beautiful chapter waiting ahead.',
+    tilt: 1.8,
+  },
+];
 
 export const ROSEWOOD_CONFIG = {
   // Secret 4-digit passcode for the opening lock screen
   passcode: '2411',
   passcodeHint: 'Hint: Try 2411 (or your special date)',
 
-  recipientName: 'Alexa',
+  recipientName: 'Anitta',
   senderName: 'Always Yours',
-  birthdayDate: 'Happy Birthday, Alexa',
+  birthdayDate: 'Happy Birthday, Anitta',
   heroSubtitle: 'A little keepsake made with all my heart.',
   heroNote:
     'Every smile you share, every quiet moment we have spent together, and every memory tucked inside these pages is a reminder of how lucky the world is to have you in it.',
 
-  polaroids: [
-    {
-      id: 'pol-1',
-      date: 'Golden Hour',
-      title: 'My Favorite Smile',
-      caption: 'The kind of warmth that makes every ordinary day feel special.',
-      src: AUTO_PHOTOS[0] || 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=900&q=80',
-      tilt: -4,
-    },
-    {
-      id: 'pol-2',
-      date: 'Late Evening',
-      title: 'Unfiltered Laughter',
-      caption: 'Still my absolute favorite sound in the entire world.',
-      src: AUTO_PHOTOS[1] || 'https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=900&q=80',
-      tilt: 3,
-    },
-    {
-      id: 'pol-3',
-      date: 'Quiet Moments',
-      title: 'Coffee & Long Talks',
-      caption: 'Hours that always feel like five minutes with you.',
-      src: AUTO_PHOTOS[2] || 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
-      tilt: -2.5,
-    },
-    {
-      id: 'pol-4',
-      date: 'Core Memory',
-      title: 'Timeless & Rare',
-      caption: 'A frame I want to remember forever.',
-      src: AUTO_PHOTOS[3] || 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80',
-      tilt: 2.5,
-    },
-    {
-      id: 'pol-5',
-      date: 'Always & Forever',
-      title: 'To Your Brightest Year',
-      caption: 'Here is to every beautiful chapter waiting ahead.',
-      src: AUTO_PHOTOS[4] || 'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=900&q=80',
-      tilt: -1.5,
-    },
-  ],
+  polaroids:
+    AUTO_PHOTOS.length > 0
+      ? AUTO_PHOTOS.map((src, idx) => {
+          const meta = PHOTO_METADATA[idx % PHOTO_METADATA.length];
+          return {
+            id: `pol-${idx + 1}`,
+            date: meta.date,
+            title: meta.title,
+            caption: meta.caption,
+            src,
+            tilt: meta.tilt,
+          };
+        })
+      : PHOTO_METADATA.slice(0, 5).map((meta, idx) => ({
+          id: `pol-${idx + 1}`,
+          ...meta,
+          src: null,
+        })),
 
   reasons: [
     {
