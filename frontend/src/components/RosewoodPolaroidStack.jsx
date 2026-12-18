@@ -7,17 +7,19 @@ export default function RosewoodPolaroidStack({ polaroids, onAddPhotos }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [tossDirection, setTossDirection] = useState(1);
   const inputRef = useRef(null);
+  const isDraggingRef = useRef(false);
 
   const count = polaroids.length;
-  const safeActive = activeIndex % count;
+  const safeActive = count > 0 ? activeIndex % count : 0;
 
   const tossNext = (dir = 1) => {
+    if (count <= 1) return;
     setTossDirection(dir);
     luxuryAudio.playPageTurn();
     setActiveIndex((prev) => (prev + 1) % count);
   };
 
-  // Build visible stack of up to 4 cards starting from safeActive
+  // Build visible stack of up to 4 cards starting from safeActive (bottom -> top)
   const visibleIndices = Array.from(
     { length: Math.min(4, count) },
     (_, offset) => (safeActive + offset) % count
@@ -67,26 +69,26 @@ export default function RosewoodPolaroidStack({ polaroids, onAddPhotos }) {
         </div>
 
         {/* Clean Stacked White Polaroid Deck */}
-        <div className="relative w-[300px] sm:w-[350px] h-[420px] sm:h-[470px] mx-auto">
-          <AnimatePresence custom={tossDirection} mode="popLayout">
+        <div className="relative w-[300px] sm:w-[350px] h-[420px] sm:h-[470px] mx-auto touch-pan-y">
+          <AnimatePresence custom={tossDirection} initial={false}>
             {visibleIndices.map((photoIdx, stackPos, arr) => {
               const item = polaroids[photoIdx];
               const isTop = stackPos === arr.length - 1;
               const depth = arr.length - 1 - stackPos;
               const restingRotate = isTop
-                ? -2.2
+                ? -2
                 : depth === 1
-                ? 2.6
+                ? 2.4
                 : depth === 2
-                ? -3.5
-                : 1.5;
+                ? -3.2
+                : 1.4;
 
               return (
                 <motion.div
                   key={item.id}
                   custom={tossDirection}
-                  style={{ zIndex: stackPos + 1 }}
-                  initial={{ scale: 0.94, opacity: 0 }}
+                  style={{ zIndex: 10 - depth }}
+                  initial={{ scale: 0.92, y: 24, opacity: 0 }}
                   animate={{
                     scale: 1 - depth * 0.035,
                     y: depth * 8,
@@ -95,22 +97,35 @@ export default function RosewoodPolaroidStack({ polaroids, onAddPhotos }) {
                     opacity: 1 - depth * 0.1,
                   }}
                   exit={(dir) => ({
-                    x: dir * 320,
-                    y: 40,
+                    x: dir * 340,
+                    y: 36,
                     rotate: dir * 20,
                     opacity: 0,
-                    transition: { duration: 0.36, ease: 'easeOut' },
+                    zIndex: 25,
+                    transition: { duration: 0.34, ease: 'easeOut' },
                   })}
-                  transition={{ type: 'spring', stiffness: 240, damping: 24 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 24 }}
                   drag={isTop ? 'x' : false}
-                  dragConstraints={{ left: 0, right: 0 }}
+                  dragSnapToOrigin={true}
                   dragElastic={0.85}
+                  onDragStart={() => {
+                    isDraggingRef.current = true;
+                  }}
                   onDragEnd={(_, info) => {
-                    if (Math.abs(info.offset.x) > 65 || Math.abs(info.velocity.x) > 300) {
+                    const swiped =
+                      Math.abs(info.offset.x) > 65 || Math.abs(info.velocity.x) > 300;
+                    if (swiped) {
                       tossNext(info.offset.x >= 0 ? 1 : -1);
                     }
+                    setTimeout(() => {
+                      isDraggingRef.current = false;
+                    }, 120);
                   }}
-                  onClick={() => isTop && tossNext(1)}
+                  onClick={() => {
+                    if (isTop && !isDraggingRef.current) {
+                      tossNext(1);
+                    }
+                  }}
                   className={`absolute inset-0 bg-white p-3.5 pb-14 rounded-[12px] shadow-[0_18px_42px_rgba(92,28,42,0.16)] border border-[#F2E4E6] ${
                     isTop ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
@@ -121,8 +136,8 @@ export default function RosewoodPolaroidStack({ polaroids, onAddPhotos }) {
                       <img
                         src={item.src}
                         alt={item.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover pointer-events-none"
+                        draggable={false}
+                        className="w-full h-full object-cover pointer-events-none block"
                       />
                     ) : (
                       <div className="p-6 text-center space-y-2">
@@ -148,7 +163,7 @@ export default function RosewoodPolaroidStack({ polaroids, onAddPhotos }) {
         </div>
 
         {/* Crimson Pill & Rose Dots Pagination */}
-        <div className="mt-9 flex items-center justify-center gap-2">
+        <div className="mt-9 flex items-center justify-center gap-2 flex-wrap">
           {polaroids.map((p, idx) => {
             const active = idx === safeActive;
             return (
